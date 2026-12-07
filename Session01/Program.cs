@@ -35,6 +35,14 @@ namespace Session01
             Shipment s3 = new Shipment("  ", "", -5, 0, new DeliveryAddress("Giza", "Pyramids Road", 7));
             Console.WriteLine($"{s3.TrackingCode} | {s3.Description} | {s3.Weight} KG | {s3.DeliveryFee} EGP | {s3.Destination.GetFullAddress()} | Est: {s3.EstimatedCost} EGP");
             #endregion
+
+            #region Point 4 - Shipment Methods Test
+            Console.WriteLine("\n--- Shipment Methods Test ---");
+
+            s2.UpdateDeliveryFee(-20);   // invalid -> ignored, stays 100
+            s2.UpdateDeliveryFee(150);   // valid -> becomes 150
+            s2.PrintShipment();
+            #endregion
         }
     }
 }
