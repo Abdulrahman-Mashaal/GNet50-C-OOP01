@@ -10,6 +10,34 @@ namespace Session01.Practical
         private DeliveryAddress _destination;
         #endregion
 
+        #region Constructors
+
+        // Constructor 1: tracking code only, everything else gets default values
+        public Shipment(string trackingCode)
+            : this(trackingCode, "Unknown", 1, 50, new DeliveryAddress("Unknown", "Unknown", 0))
+        {
+        }
+
+        // Constructor 2: all data
+        public Shipment(string trackingCode, string description, double weight, decimal deliveryFee, DeliveryAddress destination)
+        {
+            // Start from valid defaults, so if an argument is invalid
+            // the setter keeps this default and the object stays valid
+            _trackingCode = "N/A";
+            _description = "Unknown";
+            _weight = 1;
+            _deliveryFee = 50;
+
+            // Assign through the properties so the validation rules apply
+            TrackingCode = trackingCode;
+            Description = description;
+            Weight = weight;
+            DeliveryFee = deliveryFee;
+            Destination = destination;
+        }
+
+        #endregion
+
         #region Properties
 
         // Read-only from outside: public getter, private setter with validation
