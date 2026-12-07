@@ -43,6 +43,26 @@ namespace Session01
             s2.UpdateDeliveryFee(150);   // valid -> becomes 150
             s2.PrintShipment();
             #endregion
+
+            #region Point 5 - DeliveryCenter Test
+            Console.WriteLine("\n--- DeliveryCenter Test ---");
+
+            DeliveryCenter center = new DeliveryCenter();
+            Console.WriteLine($"Add s1: {center.AddShipment(s1)}");
+            Console.WriteLine($"Add s2: {center.AddShipment(s2)}");
+
+            Console.WriteLine($"center[1]: {center[1]?.TrackingCode}");
+            Console.WriteLine($"center[99] is null: {center[99] == null}");
+            center[99] = s3;   // invalid index -> ignored
+
+            Console.WriteLine($"center[\"SH-101\"]: {center["SH-101"]?.Description}");
+            Console.WriteLine($"center[\"XX-000\"] is null: {center["XX-000"] == null}");
+
+            // Fill the rest (8 more slots) then try one more
+            for (int i = 0; i < 8; i++)
+                center.AddShipment(new Shipment($"SH-F{i}"));
+            Console.WriteLine($"Add when full: {center.AddShipment(s3)}");
+            #endregion
         }
     }
 }
