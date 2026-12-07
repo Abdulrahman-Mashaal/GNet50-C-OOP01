@@ -6,63 +6,103 @@ namespace Session01
     {
         static void Main(string[] args)
         {
-            #region Point 1 - DeliveryAddress Struct Copy Test
-            Console.WriteLine("--- Struct Copy Test ---");
+            // a) Create a DeliveryCenter object
+            DeliveryCenter center = new DeliveryCenter();
+
+            // b) + c) Read three shipments from the user and add them to the center
+            for (int i = 1; i <= 3; i++)
+            {
+                Console.WriteLine($"Enter Shipment {i} Data");
+
+                string trackingCode = ReadString("Tracking Code: ");
+                string description = ReadString("Description: ");
+                double weight = ReadDouble("Weight: ");
+                decimal deliveryFee = ReadDecimal("Delivery Fee: ");
+                string city = ReadString("City: ");
+                string street = ReadString("Street: ");
+                int buildingNumber = ReadInt("Building Number: ");
+
+                DeliveryAddress destination = new DeliveryAddress(city, street, buildingNumber);
+                Shipment shipment = new Shipment(trackingCode, description, weight, deliveryFee, destination);
+
+                if (center.AddShipment(shipment))
+                    Console.WriteLine("\nShipment added successfully.\n");
+                else
+                    Console.WriteLine("\nDelivery center is full. Shipment not added.\n");
+            }
+
+            // d) Print the three shipments using the integer indexer
+            Console.WriteLine("--- All Shipments ---");
+            for (int i = 0; i < 3; i++)
+            {
+                center[i]?.PrintShipment();
+                Console.WriteLine();
+            }
+
+            // e) + f) + g) Search by tracking code using the string indexer
+            string searchCode = ReadString("Enter a tracking code to search: ");
+            Shipment? found = center[searchCode];
+
+            if (found != null)
+                Console.WriteLine($"Shipment found: {found.TrackingCode} - {found.Description}");
+            else
+                Console.WriteLine("Shipment not found.");
+
+            // h) Demonstrate DeliveryAddress struct copy behavior
+            Console.WriteLine("\n--- Struct Copy Test ---");
 
             DeliveryAddress originalAddress = new DeliveryAddress("Cairo", "Tahrir Street", 15);
+            DeliveryAddress copiedAddress = originalAddress;   // value copy
 
-            // Copy: struct is a value type, so all fields are copied into a new independent value
-            DeliveryAddress copiedAddress = originalAddress;
-
-            // Modify the copy only
             copiedAddress.Street = "Makram Ebeid Street";
             copiedAddress.BuildingNumber = 20;
 
             Console.WriteLine($"Original Address: {originalAddress.GetFullAddress()}");
             Console.WriteLine($"Copied Address: {copiedAddress.GetFullAddress()}");
-            #endregion
-
-            #region Point 3 - Constructor Overloading Test
-            Console.WriteLine("\n--- Constructor Test ---");
-
-            Shipment s1 = new Shipment("SH-100");
-            Console.WriteLine($"{s1.TrackingCode} | {s1.Description} | {s1.Weight} KG | {s1.DeliveryFee} EGP | {s1.Destination.GetFullAddress()} | Est: {s1.EstimatedCost} EGP");
-
-            Shipment s2 = new Shipment("SH-101", "Laptop", 3, 100, new DeliveryAddress("Cairo", "Tahrir Street", 15));
-            Console.WriteLine($"{s2.TrackingCode} | {s2.Description} | {s2.Weight} KG | {s2.DeliveryFee} EGP | {s2.Destination.GetFullAddress()} | Est: {s2.EstimatedCost} EGP");
-
-            // Invalid data -> object still valid (defaults kept)
-            Shipment s3 = new Shipment("  ", "", -5, 0, new DeliveryAddress("Giza", "Pyramids Road", 7));
-            Console.WriteLine($"{s3.TrackingCode} | {s3.Description} | {s3.Weight} KG | {s3.DeliveryFee} EGP | {s3.Destination.GetFullAddress()} | Est: {s3.EstimatedCost} EGP");
-            #endregion
-
-            #region Point 4 - Shipment Methods Test
-            Console.WriteLine("\n--- Shipment Methods Test ---");
-
-            s2.UpdateDeliveryFee(-20);   // invalid -> ignored, stays 100
-            s2.UpdateDeliveryFee(150);   // valid -> becomes 150
-            s2.PrintShipment();
-            #endregion
-
-            #region Point 5 - DeliveryCenter Test
-            Console.WriteLine("\n--- DeliveryCenter Test ---");
-
-            DeliveryCenter center = new DeliveryCenter();
-            Console.WriteLine($"Add s1: {center.AddShipment(s1)}");
-            Console.WriteLine($"Add s2: {center.AddShipment(s2)}");
-
-            Console.WriteLine($"center[1]: {center[1]?.TrackingCode}");
-            Console.WriteLine($"center[99] is null: {center[99] == null}");
-            center[99] = s3;   // invalid index -> ignored
-
-            Console.WriteLine($"center[\"SH-101\"]: {center["SH-101"]?.Description}");
-            Console.WriteLine($"center[\"XX-000\"] is null: {center["XX-000"] == null}");
-
-            // Fill the rest (8 more slots) then try one more
-            for (int i = 0; i < 8; i++)
-                center.AddShipment(new Shipment($"SH-F{i}"));
-            Console.WriteLine($"Add when full: {center.AddShipment(s3)}");
-            #endregion
         }
+
+        #region Input Helpers
+
+        // Keeps asking until the user enters a non-empty value
+        static string ReadString(string prompt)
+        {
+            string? input;
+            do
+            {
+                Console.Write(prompt);
+                input = Console.ReadLine();
+            } while (string.IsNullOrWhiteSpace(input));
+            return input.Trim();
+        }
+
+        // Keeps asking until the user enters a number greater than 0
+        static double ReadDouble(string prompt)
+        {
+            double value;
+            Console.Write(prompt);
+            while (!double.TryParse(Console.ReadLine(), out value) || value <= 0)
+                Console.Write($"Invalid value, must be a number > 0. {prompt}");
+            return value;
+        }
+
+        static decimal ReadDecimal(string prompt)
+        {
+            decimal value;
+            Console.Write(prompt);
+            while (!decimal.TryParse(Console.ReadLine(), out value) || value <= 0)
+                Console.Write($"Invalid value, must be a number > 0. {prompt}");
+            return value;
+        }
+
+        static int ReadInt(string prompt)
+        {
+            int value;
+            Console.Write(prompt);
+            while (!int.TryParse(Console.ReadLine(), out value) || value <= 0)
+                Console.Write($"Invalid value, must be a whole number > 0. {prompt}");
+            return value;
+        }
+
+        #endregion
     }
 }
